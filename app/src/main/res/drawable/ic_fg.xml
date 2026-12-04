@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Donut of the payslip: net (white) and the deduction colours -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M56.41,32.13 A22,22 0 1,1 43.10,73.11"
+        android:strokeColor="#FFFFFF" android:strokeWidth="9" android:strokeLineCap="round" />
+    <path android:pathData="M39.19,70.27 A22,22 0 0,1 32.61,59.14"
+        android:strokeColor="#E6261F" android:strokeWidth="9" android:strokeLineCap="round" />
+    <path android:pathData="M32.00,54.35 A22,22 0 0,1 32.78,48.19"
+        android:strokeColor="#0A5CFF" android:strokeWidth="9" android:strokeLineCap="round" />
+    <path android:pathData="M34.56,43.71 A22,22 0 0,1 37.27,39.71"
+        android:strokeColor="#FFB400" android:strokeWidth="9" android:strokeLineCap="round" />
+    <path android:pathData="M40.79,36.41 A22,22 0 0,1 51.59,32.13"
+        android:strokeColor="#00A05A" android:strokeWidth="9" android:strokeLineCap="round" />
+</vector>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F1A">
+<title>שכר 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, but a phone app: confident and glowing, still exact
+   IDEA the payslip as a ring: gross is the whole circle, every deduction takes its arc, net is what is left
+   PICTURE a large animated donut with the net figure counting up in its centre
+   COLOUR night ink #0B0F1A, white for net, red tax, blue BL, amber health, green savings
+   TYPE Heebo 900 for figures, Heebo 400/500 for text
+   LAYOUT one column: app bar, ring, amount card, KPI strip, tab panel, fixed bottom tab bar */
+:root{color-scheme:dark;--bg:#0B0F1A;--card:#141A2A;--card2:#1B2336;--ink:#EEF1F7;--mute:#8A93A6;--line:#252E44;--red:#FF3B30;--blue:#2F7BFF;--amber:#FFB400;--green:#00C26E;--lime:#7CF0B3}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 60% at 50% -10%,#1B2650 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 Heebo,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 4px}
+.bar h1{font-size:22px;font-weight:900;margin:0;letter-spacing:-.01em}
+.bar small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.icon{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer}
+.icon svg{width:22px;height:22px}
+.icon.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+</style>
+<header class="bar">
+  <div><h1>שכר 2026</h1><small id="ver">מחשבון ברוטו נטו</small></div>
+  <button class="icon" id="upd" aria-label="בדיקת עדכונים" title="בדיקת עדכונים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
+</header>
+
+<style>
+.hero{padding:6px 18px 0;display:grid;justify-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;width:min(100%,360px)}
+.seg button{border:0;background:transparent;min-height:40px;border-radius:10px;font-size:15px;cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.ring{position:relative;width:min(80vw,330px);aspect-ratio:1;margin:14px 0 4px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke-width:22;transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1),stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)}
+.ring .glow{filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}
+.mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.mid .k{color:var(--mute);font-size:14px}
+.mid .v{font-size:clamp(40px,12vw,56px);font-weight:900;line-height:1.05;letter-spacing:-.03em}
+.mid .s{color:var(--mute);font-size:13px}
+.mid .s b{color:var(--ink);font-weight:700}
+</style>
+<section class="hero">
+  <div class="seg" role="group" aria-label="תקופה"><button id="pM" aria-pressed="true">חודשי</button><button id="pY" aria-pressed="false">שנתי</button></div>
+  <div class="ring">
+    <svg viewBox="0 0 220 220" id="donut" aria-hidden="true"></svg>
+    <div class="mid"><div class="k" id="midK">נטו לחשבון</div><div class="v num" id="midV">—</div><div class="s">מתוך <b class="num" id="midS"></b> ברוטו</div></div>
+  </div>
+</section>
+
+<style>
+.wrap{padding:0 16px;max-width:620px;margin:0 auto}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
+.amt label{font-size:14px;color:var(--mute)}
+.amt .in{display:flex;align-items:center;gap:8px;margin-top:4px}
+.amt .in span{font-size:28px;font-weight:800;color:var(--mute)}
+.amt input[type=text]{flex:1;font:900 34px/1 Heebo,Arial,sans-serif;letter-spacing:-.02em;background:transparent;border:0;color:var(--ink);direction:ltr;text-align:right;padding:4px 0;width:100%}
+.amt input[type=text]:focus{outline:none}
+input[type=range]{direction:ltr;-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin-top:4px}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--green),var(--blue),var(--red))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);margin-top:-10px;box-shadow:0 0 0 2px var(--ink)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--green),var(--blue),var(--red))}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--ink);border:4px solid var(--bg)}
+.ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;direction:ltr}
+.kp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.kp div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.kp small{display:block;color:var(--mute);font-size:13px}
+.kp b{font-size:22px;font-weight:900}
+</style>
+<div class="wrap">
+  <div class="card amt">
+    <div class="seg" role="group" aria-label="כיוון חישוב" style="width:100%"><button id="mG" aria-pressed="true">ברוטו ← נטו</button><button id="mN" aria-pressed="false">נטו ← ברוטו</button></div>
+    <div style="margin-top:12px"><label for="amt" id="amtL">שכר ברוטו חודשי</label>
+      <div class="in"><span>₪</span><input type="text" id="amt" inputmode="numeric" autocomplete="off"></div></div>
+    <input type="range" id="sl" min="5000" max="80000" step="500" aria-label="סרגל שכר">
+    <div class="ticks"><span>5,000</span><span>40,000</span><span>80,000</span></div>
+  </div>
+  <div class="kp" id="kp"></div>
+</div>
+
+<style>
+.panel{display:none}.panel.on{display:block;animation:up .35s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+h2{font-size:20px;font-weight:900;margin:0 0 10px}
+.rows{display:grid;gap:12px}
+.r .t{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.r .t span:first-child{display:flex;align-items:center;gap:8px}
+.r .t i{width:10px;height:10px;border-radius:50%}
+.r .t em{font-style:normal;color:var(--mute);font-size:13px;margin-inline-start:6px}
+.r .b{height:8px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.r .b div{height:100%;border-radius:4px;transition:width .6s ease}
+.tot{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;margin-top:4px;font-weight:900;font-size:18px}
+.coins{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:8px}
+.coins i{aspect-ratio:1;border-radius:50%}
+.note{color:var(--mute);font-size:13px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mute);font-weight:500;font-size:13px}
+td.n,th.n{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.on td{font-weight:800;color:var(--ink)}
+.f{display:grid;gap:4px;margin-top:12px}
+.f label,.lab{font-size:14px;color:var(--mute)}
+.f input,.f select,.kid select{font:inherit;font-size:16px;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+.f input.money{direction:ltr;text-align:right}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:14px}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;margin-top:8px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--green)}
+.kid{display:grid;grid-template-columns:minmax(0,1fr) auto 46px;gap:8px;align-items:center;margin-top:8px}
+.kid b{white-space:nowrap;font-size:14px}
+.kid button,.add{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer}
+.add{width:100%;margin-top:10px;border-style:dashed}
+.stk{display:flex;height:30px;border-radius:10px;overflow:hidden;margin:6px 0 14px}
+.stk span{height:100%;transition:flex-basis .6s ease}
+.about{color:var(--mute);font-size:13px;text-align:center;margin:18px 0 6px}
+</style>
+<main class="wrap" style="margin-top:6px">
+
+<section class="panel on card" id="t-sum">
+  <h2>לאן הולך השכר</h2>
+  <div class="rows" id="rows"></div>
+  <div class="tot"><span>נטו</span><span class="num" id="totN"></span></div>
+  <p class="note" id="coinT"></p>
+  <div class="coins" id="coins" aria-hidden="true"></div>
+</section>
+
+<section class="panel card" id="t-set">
+  <h2>פרטים אישיים</h2>
+  <div class="f"><label class="chk" style="margin:0"><input type="checkbox" id="pSame"> שכר פנסיוני = ברוטו</label><input class="money" type="text" id="pens" inputmode="numeric" aria-label="שכר פנסיוני"></div>
+  <div class="f"><label for="ben">שווי הטבות (רכב, טלפון) ₪</label><input class="money" type="text" id="ben" inputmode="numeric"></div>
+  <div class="two"><div class="f"><label for="sex">מין</label><select id="sex"><option value="m">גבר · 2.25</option><option value="f">אישה · 2.75</option></select></div>
+  <div class="f"><label for="xp">נקודות נוספות</label><input type="number" id="xp" min="0" step="0.25" inputmode="decimal"></div></div>
+  <div class="chips"><button data-a="1">+1 תואר ראשון</button><button data-a="0.5">+0.5 תואר שני</button><button data-a="2">+2 חייל משוחרר</button><button data-a="0">איפוס</button></div>
+  <div class="lab" style="margin-top:14px">ילדים לפי שנת לידה</div>
+  <div id="kids"></div>
+  <button class="add" id="addK">+ הוספת ילד</button>
+  <h2 style="margin-top:22px">פנסיה</h2>
+  <div class="two"><div class="f"><label for="pe">עובד %</label><input type="number" id="pe" min="0" max="7" step="0.5" inputmode="decimal"></div>
+  <div class="f"><label for="pr">מעסיק תגמולים %</label><input type="number" id="pr" min="0" max="7.5" step="0.5" inputmode="decimal"></div></div>
+  <div class="f"><label for="sv">פיצויים</label><select id="sv"><option value="8.33">8.33% השלמה מלאה</option><option value="6">6% סעיף 14</option></select></div>
+  <h2 style="margin-top:22px">קרן השתלמות</h2>
+  <label class="chk"><input type="checkbox" id="kh"> יש קרן השתלמות</label>
+  <div class="f"><label for="khb">בסיס החישוב</label><select id="khb"><option value="cap">לפי תקרה (עד 15,712 ₪)</option><option value="sal">לפי המשכורת המלאה</option></select></div>
+  <div class="two"><div class="f"><label for="ke">עובד %</label><input type="number" id="ke" min="0" max="2.5" step="0.5" inputmode="decimal"></div>
+  <div class="f"><label for="kr">מעסיק %</label><input type="number" id="kr" min="0" max="7.5" step="0.5" inputmode="decimal"></div></div>
+  <button class="add" id="rst" style="border-style:solid">חזרה לברירת מחדל</button>
+</section>
+
+<section class="panel card" id="t-tax">
+  <h2>מס הכנסה לפי מדרגות</h2>
+  <div class="rows" id="brk"></div>
+  <table style="margin-top:14px"><tbody id="taxw"></tbody></table>
+  <p class="note">מדרגות 2026 אחרי חוק ההתייעלות (31.3.2026), נקודת זיכוי 242 ₪, זיכוי 35% על הפקדת פנסיה עד 7% משכר עד 9,700 ₪.</p>
+</section>
+
+<section class="panel card" id="t-emp">
+  <h2>עלות מעסיק</h2>
+  <div class="stk" id="estk" aria-hidden="true"></div>
+  <div class="rows" id="erows"></div>
+  <div class="tot"><span>עלות כוללת</span><span class="num" id="ecost"></span></div>
+  <h2 style="margin-top:22px">ביטוח לאומי ובריאות</h2>
+  <table><thead><tr><th>רכיב</th><th class="n">עד 7,703</th><th class="n">מעל</th><th class="n">סה"כ</th></tr></thead><tbody id="bl"></tbody></table>
+  <p class="note">תקרה 51,910 ₪. חישוב משוער, לא כולל תיאום מס, יישוב מזכה ופטורים אישיים. אינו ייעוץ מס.</p>
+</section>
+
+<p class="about" id="about">פרמטרים: רשות המסים, ביטוח לאומי, תקרות גמל 2026</p>
+</main>
+
+<style>
+.tabs{position:fixed;inset-inline:0;bottom:0;z-index:9;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(11,15,26,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{border:0;background:transparent;min-height:56px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;color:var(--mute);cursor:pointer;border-radius:12px}
+.tabs svg{width:24px;height:24px}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--card)}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s}
+.toast.on{opacity:1}
+</style>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-t="sum" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/></svg>סיכום</button>
+  <button role="tab" data-t="set" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>פרטים</button>
+  <button role="tab" data-t="tax" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V14M10 20V10M15 20V6M20 20V3"/></svg>מס</button>
+  <button role="tab" data-t="emp" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20V8l8-4 8 4v12z"/><path d="M9 20v-6h6v6"/></svg>מעסיק</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const BR=[[7010,.10],[10060,.14],[19000,.20],[25100,.31],[46690,.35],[Infinity,.47]];
+const CP=242,BLT=7703,BLM=51910,SUR=60131,PCAP=9700,TGC=34423,SEVX=3798,KHC=15712,YR=2026;
+const C={net:'#EEF1F7',tax:'#FF3B30',bl:'#2F7BFF',hl:'#FFB400',pe:'#00C26E',ke:'#7CF0B3'};
+const D={mode:'g',per:'m',tab:'sum',amt:15000,pSame:true,pens:15000,ben:0,sex:'m',xp:0,kids:[],pe:6,pr:6.5,sv:'8.33',kh:true,khb:'cap',ke:2.5,kr:7.5};
+let S={...D};
+try{const s=JSON.parse(localStorage.getItem('sal26app')||'null');if(s)S={...D,...s};if(!Array.isArray(S.kids))S.kids=[]}catch(e){}
+const $=id=>document.getElementById(id);
+const toN=v=>parseFloat(String(v).replace(/[^\d.]/g,''))||0;
+const fmtV=v=>{const r=String(v).replace(/[^\d.]/g,'');if(r==='')return'';const[i,d]=r.split('.');return(i?Number(i).toLocaleString('en-US'):'0')+(d!==undefined?'.'+d.slice(0,2):'')};
+const f=n=>'₪'+Math.round(n).toLocaleString('en-US');
+const pc=n=>(n*100).toFixed(1).replace(/\.0$/,'')+'%';
+const MON=['amt','pens','ben'],ids=['amt','pens','ben','sex','xp','pe','pr','sv','khb','ke','kr'];
+function kidPts(by,sex){const a=YR-by;if(a<0)return 0;if(a===0)return 2.5;if(a<=2)return 4.5;if(a===3)return 3.5;if(a<=5)return 2.5;if(a<=17)return sex==='f'?2:1;if(a===18)return sex==='f'?.5:0;return 0}
+
+function calc(g,s){
+  const pens=s.pSame?g:Math.min(toN(s.pens),g||toN(s.pens));
+  const ben=toN(s.ben);
+  const pe=pens*(+s.pe||0)/100,pr=pens*(+s.pr||0)/100,sv=pens*(+s.sv)/100;
+  const khBase=s.khb==='sal'?pens:Math.min(pens,KHC);
+  const ke=s.kh?khBase*(+s.ke||0)/100:0,kr=s.kh?khBase*(+s.kr||0)/100:0;
+  const impT=Math.max(0,pr-0.075*Math.min(pens,TGC)),impS=Math.max(0,sv-SEVX);
+  const impK=s.kh?Math.max(0,(+s.kr||0)/100*Math.max(0,khBase-KHC)):0;
+  const taxable=g+ben+impT+impS+impK;
+  let prev=0,gross=0;const rows=[];
+  for(const[cap,r]of BR){const part=Math.max(0,Math.min(taxable,cap)-prev);rows.push({from:prev,to:cap,r,part,t:part*r});gross+=part*r;prev=cap}
+  const sur=Math.max(0,taxable-SUR)*.03;
+  const kp=(s.kids||[]).reduce((t,y)=>t+kidPts(+y,s.sex),0);
+  const pts=(s.sex==='f'?2.75:2.25)+(+s.xp||0)+kp;
+  const cpv=pts*CP,pcr=0.35*Math.min(pe,0.07*Math.min(pens,PCAP));
+  const tax=Math.max(0,gross+sur-cpv-pcr);
+  const blb=Math.min(g+ben,BLM),lo=Math.min(blb,BLT),hi=Math.max(0,blb-BLT);
+  const bl=lo*.0104+hi*.07,hl=lo*.0323+hi*.0517,ebl=lo*.0451+hi*.076;
+  const net=g-tax-bl-hl-pe-ke;
+  let mr=0;for(const[cap,r]of BR){if(taxable<=cap){mr=r;break}}
+  if(taxable>SUR)mr+=.03;
+  return{g,pens,pe,pr,sv,ke,kr,imp:impT+impS+impK,taxable,rows,gross,sur,pts,cpv,pcr,tax,lo,hi,bl,hl,ebl,net,mr,cost:g+ebl+pr+sv+kr};
+}
+function solve(t,s){let a=0,b=Math.max(1000,t*3);for(let i=0;i<60;i++){const m=(a+b)/2;calc(m,s).net<t?a=m:b=m}return(a+b)/2}
+
+let shown=0,anim=0;
+function countTo(v){
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  cancelAnimationFrame(anim);const from=shown,t0=performance.now(),dur=reduce?0:650;
+  const step=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=1-(1-k)**3;shown=from+(v-from)*e;$('midV').textContent=f(shown);if(k<1)anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step);
+}
+function donut(parts,G){
+  const R=88,L=2*Math.PI*R,gap=parts.length>1?3:0;let off=0;
+  $('donut').innerHTML=`<circle cx="110" cy="110" r="${R}" stroke="#1B2336"/>`+parts.map(p=>{const len=Math.max(0,p.v/G*L-gap);const c=`<circle class="${p.k==='net'?'glow':''}" cx="110" cy="110" r="${R}" stroke="${C[p.k]}" stroke-linecap="butt" stroke-dasharray="${len} ${L}" stroke-dashoffset="${-off}"/>`;off+=p.v/G*L;return c}).join('');
+}
+function render(){
+  const g=S.mode==='g'?toN(S.amt):solve(toN(S.amt),S);
+  const R=calc(g,S),m=S.per==='y'?12:1,G=R.g||1;
+  const parts=[{k:'net',n:'נטו',v:Math.max(0,R.net)},{k:'tax',n:'מס הכנסה',v:R.tax},{k:'bl',n:'ביטוח לאומי',v:R.bl},{k:'hl',n:'ביטוח בריאות',v:R.hl},{k:'pe',n:'פנסיה (עובד)',v:R.pe},{k:'ke',n:'קרן השתלמות (עובד)',v:R.ke}].filter(p=>p.v>.5);
+  donut(parts,G);
+  $('midK').textContent=(S.mode==='g'?'נטו לחשבון':'ברוטו נדרש')+(m===12?' · שנתי':'');
+  countTo((S.mode==='g'?R.net:R.g)*m);
+  $('midS').textContent=S.mode==='g'?f(R.g*m):f(R.net*m)+' נטו ·';
+  if(S.mode==='n')$('midS').parentNode.innerHTML=`ל-<b class="num" id="midS">${f(R.net*m)}</b> נטו`;
+  else $('midS').parentNode.innerHTML=`מתוך <b class="num" id="midS">${f(R.g*m)}</b> ברוטו`;
+  const save=R.pe+R.pr+R.sv+R.ke+R.kr;
+  $('kp').innerHTML=[['מס שולי',pc(R.mr)],['מס אפקטיבי',pc(R.tax/G)],['עלות מעסיק',f(R.cost*m)],['נטו + חיסכון',f((R.net+save)*m)],['נקודות זיכוי',R.pts.toFixed(2)],['הכנסה חייבת',f(R.taxable*m)]].map(k=>`<div><small>${k[0]}</small><b class="num">${k[1]}</b></div>`).join('');
+  $('rows').innerHTML=`<div class="r"><div class="t"><span>שכר ברוטו</span><span class="num">${f(R.g*m)}</span></div></div>`+parts.filter(p=>p.k!=='net').map(p=>`<div class="r"><div class="t"><span><i style="background:${C[p.k]}"></i>${p.n}<em>${pc(p.v/G)}</em></span><span class="num">−${f(p.v*m).slice(1)}</span></div><div class="b"><div style="width:${p.v/G*100}%;background:${C[p.k]}"></div></div></div>`).join('');
+  $('totN').textContent=f(R.net*m);
+  const per100=parts.map(p=>({...p,c:Math.round(p.v/G*100)}));let sum=per100.reduce((t,p)=>t+p.c,0);if(per100.length&&per100[0].k==='net')per100[0].c+=100-sum;
+  $('coinT').textContent=per100.length&&per100[0].k==='net'?`מכל 100 ₪ ברוטו נשארים לך ${per100[0].c} ₪ בכיס`:'';
+  $('coins').innerHTML=per100.flatMap(p=>Array(Math.max(0,p.c)).fill(`<i style="background:${C[p.k]}"></i>`)).join('');
+  const mx=Math.max(...R.rows.map(r=>r.t),1);
+  $('brk').innerHTML=R.rows.map(r=>{const on=R.taxable<=r.to&&R.taxable>r.from;return`<div class="r"${on?' style="font-weight:800"':''}><div class="t"><span>${pc(r.r)}<em>${r.to===Infinity?'מעל '+r.from.toLocaleString('en-US'):r.from.toLocaleString('en-US')+'–'+r.to.toLocaleString('en-US')}</em></span><span class="num">${f(r.t*m)}</span></div><div class="b"><div style="width:${r.t/mx*100}%;background:${on?'var(--red)':'#8A3A3A'}"></div></div></div>`}).join('');
+  $('taxw').innerHTML=[['מס לפי מדרגות',R.gross],...(R.sur?[['מס יסף 3%',R.sur]]:[]),['זיכוי '+R.pts.toFixed(2)+' נקודות',-R.cpv],['זיכוי פנסיה 35%',-R.pcr],['מס הכנסה לתשלום',R.tax]].map((r,i,a)=>`<tr${i===a.length-1?' class="on"':''}><td>${r[0]}</td><td class="n">${r[1]<0?'−'+f(-r[1]*m).slice(1):f(r[1]*m)}</td></tr>`).join('');
+  const E=[['שכר ברוטו',R.g,'#EEF1F7'],['ב"ל מעסיק',R.ebl,'#2F7BFF'],['פנסיה תגמולים',R.pr,'#00C26E'],['פיצויים',R.sv,'#0A8F55'],['קרן השתלמות',R.kr,'#7CF0B3']].filter(e=>e[1]>.5);
+  $('estk').innerHTML=E.map(e=>`<span style="flex:0 0 ${e[1]/R.cost*100}%;background:${e[2]}"></span>`).join('');
+  $('erows').innerHTML=E.map(e=>`<div class="r"><div class="t"><span><i style="background:${e[2]}"></i>${e[0]}<em>${pc(e[1]/R.cost)}</em></span><span class="num">${f(e[1]*m)}</span></div></div>`).join('')+(R.imp>.5?`<p class="note">מעל התקרות נזקף לעובד כהכנסה: ${f(R.imp*m)}</p>`:'');
+  $('ecost').textContent=f(R.cost*m);
+  $('bl').innerHTML=[['ב"ל עובד',.0104,.07,R.bl],['בריאות',.0323,.0517,R.hl],['ב"ל מעסיק',.0451,.076,R.ebl]].map(r=>`<tr><td>${r[0]}</td><td class="n">${f(R.lo*r[1]*m)}</td><td class="n">${f(R.hi*r[2]*m)}</td><td class="n">${f(r[3]*m)}</td></tr>`).join('');
+  try{localStorage.setItem('sal26app',JSON.stringify(S))}catch(e){}
+}
+function load(){
+  for(const id of ids)$(id).value=MON.includes(id)?fmtV(S[id]):S[id];
+  if(S.pSame)$('pens').value='';
+  $('pSame').checked=S.pSame;$('kh').checked=S.kh;$('pens').disabled=S.pSame;
+  $('ke').disabled=$('kr').disabled=$('khb').disabled=!S.kh;
+  $('sl').value=Math.min(80000,Math.max(5000,toN(S.amt)));
+  for(const[b,v,k]of[['mG','g','mode'],['mN','n','mode'],['pM','m','per'],['pY','y','per']])$(b).setAttribute('aria-pressed',S[k]===v);
+  $('amtL').textContent=S.mode==='g'?'שכר ברוטו חודשי':'נטו רצוי בחודש';
+  const yrs=[];for(let y=YR;y>=YR-18;y--)yrs.push(y);
+  $('kids').innerHTML=S.kids.map((y,i)=>`<div class="kid"><select data-k="${i}" aria-label="שנת לידה ילד ${i+1}">${yrs.map(v=>`<option${v==y?' selected':''}>${v}</option>`).join('')}</select><b>${kidPts(+y,S.sex)} נק׳</b><button data-x="${i}" aria-label="הסרה">×</button></div>`).join('');
+  tab(S.tab,true);render();
+}
+function tab(t,quiet){S.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='t-'+t));if(!quiet)try{localStorage.setItem('sal26app',JSON.stringify(S))}catch(e){}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+
+for(const id of ids)$(id).addEventListener('input',e=>{const el=e.target;if(MON.includes(id)){const pos=el.selectionStart??el.value.length;const nb=el.value.slice(0,pos).replace(/[^\d.]/g,'').length;const v=fmtV(el.value);el.value=v;let n=0,p=0;while(p<v.length&&n<nb){if(/[\d.]/.test(v[p]))n++;p++}try{el.setSelectionRange(p,p)}catch(_){}S[id]=toN(v);if(id==='amt')$('sl').value=Math.min(80000,Math.max(5000,S.amt))}else S[id]=el.value;if(id==='sex'){load();return}render()});
+$('sl').addEventListener('input',e=>{S.amt=+e.target.value;$('amt').value=fmtV(S.amt);render()});
+$('pSame').addEventListener('change',e=>{S.pSame=e.target.checked;if(!S.pSame&&!toN(S.pens))S.pens=S.mode==='g'?toN(S.amt):15000;load()});
+$('kh').addEventListener('change',e=>{S.kh=e.target.checked;load()});
+$('mG').addEventListener('click',()=>{if(S.mode!=='g'){S.amt=Math.round(solve(toN(S.amt),S));S.mode='g'}load()});
+$('mN').addEventListener('click',()=>{if(S.mode!=='n'){S.amt=Math.round(calc(toN(S.amt),S).net);S.mode='n'}load()});
+$('pM').addEventListener('click',()=>{S.per='m';load()});
+$('pY').addEventListener('click',()=>{S.per='y';load()});
+$('kids').addEventListener('change',e=>{const i=e.target.dataset.k;if(i!==undefined){S.kids[+i]=+e.target.value;load()}});
+$('kids').addEventListener('click',e=>{const i=e.target.dataset.x;if(i!==undefined){S.kids.splice(+i,1);load()}});
+$('addK').addEventListener('click',()=>{S.kids.push(YR-3);load()});
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{const a=+b.dataset.a;S.xp=a?(+S.xp||0)+a:0;load()}));
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{tab(b.dataset.t);scrollTo({top:document.querySelector('main').offsetTop-20,behavior:'smooth'})}));
+$('rst').addEventListener('click',()=>{S={...D,kids:[],tab:'set'};load();toast('ההגדרות אופסו')});
+
+const app=window.AndroidApp;
+if(app){try{const i=JSON.parse(app.info());$('ver').textContent='גרסה '+i.apk+' · דשבורד '+i.web}catch(e){}}
+$('upd').addEventListener('click',()=>{const b=$('upd');b.classList.add('spin');setTimeout(()=>b.classList.remove('spin'),1500);if(app)app.check();else toast('בדיקת עדכונים זמינה באפליקציה')});
+load();
+}
+</script>
+</body>
+</html>
