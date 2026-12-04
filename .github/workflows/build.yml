@@ -1,4 +1,5 @@
 name: Build APK
+# Signed release build
 
 # Runs when the Android app changes. Changes to /web only (the dashboard)
 # reach the phones without a new APK, through web/version.json.
