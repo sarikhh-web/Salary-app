@@ -32,18 +32,21 @@ jobs:
           gradle-version: '8.7'
 
       - name: Signing key
+        id: key
         env:
           KS: ${{ secrets.KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KS" ]; then
-            echo "::error::Secret KEYSTORE_B64 is missing. Without a fixed key, updates cannot install over the old app."
-            exit 1
+          if [ -z "$KS" ] || [ -z "$KS_PASS" ]; then
+            echo "::warning::Secrets KEYSTORE_B64 / KEYSTORE_PASSWORD are missing: building a test APK only, no release."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
           echo "KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
           echo "KEY_ALIAS=salary" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: gradle assembleRelease --no-daemon --stacktrace
@@ -51,7 +54,15 @@ jobs:
       - name: Rename
         run: cp app/build/outputs/apk/release/app-release.apk salary.apk
 
+      - name: Keep test build
+        if: steps.key.outputs.signed != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: salary-test-apk
+          path: salary.apk
+
       - name: Publish release
+        if: steps.key.outputs.signed == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
